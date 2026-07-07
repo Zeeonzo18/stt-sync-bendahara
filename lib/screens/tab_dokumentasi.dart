@@ -1,5 +1,26 @@
 import 'package:flutter/material.dart';
 
+class _C {
+  static const Color navy = Color(0xFF0A2647);
+  static const Color background = Color(0xFFFFFFFF);
+  static const Color textPrimary = Color(0xFF17202A);
+  static const Color textSecondary = Color(0xFF8A8F98);
+  static const Color textMuted = Color(0xFFB6BAC2);
+  static const Color divider = Color(0xFFEDEEF1);
+  static const Color success = Color(0xFF1F9D63);
+  static const Color danger = Color(0xFFD75A4A);
+}
+
+String _formatRupiah(num value) {
+  final str = value.toInt().toString();
+  final buffer = StringBuffer();
+  for (int i = 0; i < str.length; i++) {
+    if (i != 0 && (str.length - i) % 3 == 0) buffer.write('.');
+    buffer.write(str[i]);
+  }
+  return buffer.toString();
+}
+
 class TabDokumentasi extends StatefulWidget {
   const TabDokumentasi({Key? key}) : super(key: key);
 
@@ -7,31 +28,15 @@ class TabDokumentasi extends StatefulWidget {
   State<TabDokumentasi> createState() => _TabDokumentasiState();
 }
 
-// Tambahkan SingleTickerProviderStateMixin untuk animasi Tab
-class _TabDokumentasiState extends State<TabDokumentasi>
-    with SingleTickerProviderStateMixin {
+class _TabDokumentasiState extends State<TabDokumentasi> with SingleTickerProviderStateMixin {
   late TabController _tabController;
 
-  // --- DUMMY DATA ARSIP TRANSAKSI ---
   final List<Map<String, dynamic>> _listArsip = [
-    {
-      'judul': 'Nota Beli Spanduk',
-      'tanggal': '28 Jun 2026',
-      'jenis': 'Pengeluaran',
-    },
-    {
-      'judul': 'Bukti Transfer Dana Desa',
-      'tanggal': '02 Jul 2026',
-      'jenis': 'Pemasukan',
-    },
-    {
-      'judul': 'Nota Konsumsi Rapat',
-      'tanggal': '06 Jul 2026',
-      'jenis': 'Pengeluaran',
-    },
+    {'judul': 'Nota Beli Spanduk', 'tanggal': '28 Jun 2026', 'jenis': 'Pengeluaran'},
+    {'judul': 'Bukti Transfer Dana Desa', 'tanggal': '02 Jul 2026', 'jenis': 'Pemasukan'},
+    {'judul': 'Nota Konsumsi Rapat', 'tanggal': '06 Jul 2026', 'jenis': 'Pengeluaran'},
   ];
 
-  // --- DUMMY DATA RIWAYAT KEGIATAN ---
   final List<Map<String, dynamic>> _listKegiatan = [
     {'nama': 'Rapat Pleno 1', 'tanggal': '12/08/2026', 'tagihan': 15000},
     {'nama': 'Gotong Royong', 'tanggal': '01/08/2026', 'tagihan': 20000},
@@ -42,9 +47,7 @@ class _TabDokumentasiState extends State<TabDokumentasi>
   @override
   void initState() {
     super.initState();
-    // Inisialisasi 2 Tab
     _tabController = TabController(length: 2, vsync: this);
-    // Listener ini berfungsi agar UI mengecek posisi tab saat digeser
     _tabController.addListener(() {
       setState(() {});
     });
@@ -56,7 +59,6 @@ class _TabDokumentasiState extends State<TabDokumentasi>
     super.dispose();
   }
 
-  // --- FUNGSI MEMUNCULKAN FORM INPUT KEGIATAN (Warna Navy Blue) ---
   void _tampilFormKegiatan(BuildContext context) {
     final kegiatanController = TextEditingController();
     final nominalController = TextEditingController();
@@ -68,66 +70,39 @@ class _TabDokumentasiState extends State<TabDokumentasi>
         return StatefulBuilder(
           builder: (context, setStateDialog) {
             return AlertDialog(
-              title: Text(
-                'Input Kegiatan & Dedosan',
-                style: TextStyle(
-                  color: Theme.of(context).colorScheme.primary, // Navy Blue
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+              title: const Text('Input Kegiatan & Dedosan', style: TextStyle(color: _C.navy, fontWeight: FontWeight.bold)),
               content: SingleChildScrollView(
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Text(
+                    Text(
                       'Tagihan dedosan ini akan otomatis masuk ke daftar tagihan (ID) seluruh anggota secara serentak.',
-                      style: TextStyle(fontSize: 12, color: Colors.grey),
+                      style: TextStyle(fontSize: 12, color: _C.textSecondary),
                     ),
                     const SizedBox(height: 16),
                     TextField(
                       controller: kegiatanController,
-                      decoration: const InputDecoration(
-                        labelText: 'Nama Kegiatan',
-                        hintText: 'Misal: Rapat Pleno',
-                        border: OutlineInputBorder(),
-                        isDense: true,
-                      ),
+                      decoration: InputDecoration(labelText: 'Nama Kegiatan', hintText: 'Misal: Rapat Pleno', border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)), isDense: true),
                     ),
                     const SizedBox(height: 12),
                     TextField(
                       controller: nominalController,
                       keyboardType: TextInputType.number,
-                      decoration: const InputDecoration(
-                        labelText: 'Nominal Tagihan (Rp)',
-                        hintText: 'Misal: 15000',
-                        border: OutlineInputBorder(),
-                        isDense: true,
-                      ),
+                      decoration: InputDecoration(labelText: 'Nominal Tagihan (Rp)', hintText: 'Misal: 15000', border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)), isDense: true),
                     ),
                     const SizedBox(height: 16),
                     Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 12,
-                        vertical: 8,
-                      ),
-                      decoration: BoxDecoration(
-                        border: Border.all(color: Colors.grey),
-                        borderRadius: BorderRadius.circular(4),
-                      ),
+                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                      decoration: BoxDecoration(border: Border.all(color: _C.divider), borderRadius: BorderRadius.circular(12)),
                       child: Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
                           Expanded(
                             child: Text(
-                              _tanggalPilih == null
-                                  ? 'Belum pilih tanggal'
-                                  : '${_tanggalPilih!.day}/${_tanggalPilih!.month}/${_tanggalPilih!.year}',
-                              style: TextStyle(
-                                color: _tanggalPilih == null
-                                    ? Colors.grey[600]
-                                    : Colors.black87,
-                              ),
+                              _tanggalPilih == null ? 'Belum pilih tanggal' : '${_tanggalPilih!.day}/${_tanggalPilih!.month}/${_tanggalPilih!.year}',
+                              style: TextStyle(color: _tanggalPilih == null ? _C.textSecondary : _C.textPrimary),
                               overflow: TextOverflow.ellipsis,
                             ),
                           ),
@@ -135,17 +110,8 @@ class _TabDokumentasiState extends State<TabDokumentasi>
                             icon: const Icon(Icons.calendar_today, size: 16),
                             label: const Text('Kalender'),
                             onPressed: () async {
-                              final pickedDate = await showDatePicker(
-                                context: context,
-                                initialDate: DateTime.now(),
-                                firstDate: DateTime(2024),
-                                lastDate: DateTime(2030),
-                              );
-                              if (pickedDate != null) {
-                                setStateDialog(() {
-                                  _tanggalPilih = pickedDate;
-                                });
-                              }
+                              final pickedDate = await showDatePicker(context: context, initialDate: DateTime.now(), firstDate: DateTime(2024), lastDate: DateTime(2030));
+                              if (pickedDate != null) setStateDialog(() => _tanggalPilih = pickedDate);
                             },
                           ),
                         ],
@@ -155,51 +121,27 @@ class _TabDokumentasiState extends State<TabDokumentasi>
                 ),
               ),
               actions: [
-                TextButton(
-                  onPressed: () => Navigator.pop(context),
-                  child: const Text('Batal'),
-                ),
+                TextButton(onPressed: () => Navigator.pop(context), child: const Text('Batal')),
                 ElevatedButton(
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: Theme.of(
-                      context,
-                    ).colorScheme.primary, // Navy Blue
-                    foregroundColor: Colors.white,
-                  ),
+                  style: ElevatedButton.styleFrom(backgroundColor: _C.navy, foregroundColor: Colors.white, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12))),
                   onPressed: () {
-                    if (kegiatanController.text.isEmpty ||
-                        nominalController.text.isEmpty ||
-                        _tanggalPilih == null) {
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        const SnackBar(content: Text('Lengkapi semua data!')),
-                      );
+                    if (kegiatanController.text.isEmpty || nominalController.text.isEmpty || _tanggalPilih == null) {
+                      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Lengkapi semua data!')));
                       return;
                     }
-
-                    // Tambahkan data baru ke list paling atas
                     setState(() {
                       _listKegiatan.insert(0, {
                         'nama': kegiatanController.text,
-                        'tanggal':
-                            '${_tanggalPilih!.day}/${_tanggalPilih!.month}/${_tanggalPilih!.year}',
+                        'tanggal': '${_tanggalPilih!.day}/${_tanggalPilih!.month}/${_tanggalPilih!.year}',
                         'tagihan': int.parse(nominalController.text),
                       });
                     });
-
                     Navigator.pop(context);
                     ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(
-                        content: Text(
-                          'Tagihan "${kegiatanController.text}" berhasil disebar!',
-                        ),
-                        backgroundColor: Colors.green,
-                      ),
+                      SnackBar(content: Text('Tagihan "${kegiatanController.text}" berhasil disebar!'), backgroundColor: _C.success),
                     );
                   },
-                  child: const Text(
-                    'Kirim Tagihan',
-                    style: TextStyle(fontWeight: FontWeight.bold),
-                  ),
+                  child: const Text('Kirim Tagihan', style: TextStyle(fontWeight: FontWeight.bold)),
                 ),
               ],
             );
@@ -212,123 +154,93 @@ class _TabDokumentasiState extends State<TabDokumentasi>
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      backgroundColor: _C.background,
       appBar: AppBar(
-        title: const Text(
-          'Pusat Arsip STT',
-          style: TextStyle(fontWeight: FontWeight.bold),
-        ),
+        backgroundColor: _C.background,
         elevation: 0,
+        title: const Text('Arsip', style: TextStyle(fontWeight: FontWeight.w700, color: _C.textPrimary, fontSize: 20)),
         bottom: TabBar(
           controller: _tabController,
-          labelColor: Theme.of(context).colorScheme.primary,
-          unselectedLabelColor: Colors.grey,
-          indicatorColor: Theme.of(context).colorScheme.primary,
+          labelColor: _C.navy,
+          unselectedLabelColor: _C.textMuted,
+          indicatorColor: _C.navy,
+          labelStyle: const TextStyle(fontWeight: FontWeight.w600, fontSize: 13),
           tabs: const [
-            Tab(icon: Icon(Icons.receipt_long), text: 'Bukti Kas'),
-            Tab(icon: Icon(Icons.event_available), text: 'Kegiatan'),
+            Tab(text: 'Bukti Kas'),
+            Tab(text: 'Kegiatan'),
           ],
         ),
       ),
-      backgroundColor: Colors.grey[100],
       body: TabBarView(
         controller: _tabController,
         children: [
-          // --- TAB 1: DAFTAR ARSIP BUKTI KAS ---
-          ListView.builder(
-            padding: const EdgeInsets.all(16.0),
+          ListView.separated(
+            padding: const EdgeInsets.fromLTRB(20, 12, 20, 20),
             itemCount: _listArsip.length,
+            separatorBuilder: (context, index) => Container(height: 1, color: _C.divider),
             itemBuilder: (context, index) {
               final arsip = _listArsip[index];
               final isMasuk = arsip['jenis'] == 'Pemasukan';
-              return Card(
-                elevation: 1,
-                margin: const EdgeInsets.only(bottom: 12),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(12),
-                ),
-                child: ListTile(
-                  leading: Container(
-                    padding: const EdgeInsets.all(8),
-                    decoration: BoxDecoration(
-                      color: Colors.grey[200],
-                      borderRadius: BorderRadius.circular(8),
+              return Padding(
+                padding: const EdgeInsets.symmetric(vertical: 14),
+                child: Row(
+                  children: [
+                    const Icon(Icons.description_outlined, color: _C.navy, size: 20),
+                    const SizedBox(width: 14),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(arsip['judul'], style: const TextStyle(fontWeight: FontWeight.w600, color: _C.textPrimary, fontSize: 14.5)),
+                          const SizedBox(height: 2),
+                          Text(arsip['tanggal'], style: const TextStyle(fontSize: 12, color: _C.textMuted)),
+                        ],
+                      ),
                     ),
-                    child: const Icon(Icons.image, color: Colors.grey),
-                  ),
-                  title: Text(
-                    arsip['judul'],
-                    style: const TextStyle(fontWeight: FontWeight.bold),
-                  ),
-                  subtitle: Text(arsip['tanggal']),
-                  trailing: Text(
-                    arsip['jenis'],
-                    style: TextStyle(
-                      color: isMasuk ? Colors.green : Colors.red,
-                      fontWeight: FontWeight.bold,
-                      fontSize: 12,
-                    ),
-                  ),
+                    Text(arsip['jenis'], style: TextStyle(color: isMasuk ? _C.success : _C.danger, fontWeight: FontWeight.w700, fontSize: 12)),
+                  ],
                 ),
               );
             },
           ),
-
-          // --- TAB 2: DAFTAR RIWAYAT KEGIATAN ---
-          ListView.builder(
-            padding: const EdgeInsets.all(16.0),
+          ListView.separated(
+            padding: const EdgeInsets.fromLTRB(20, 12, 20, 20),
             itemCount: _listKegiatan.length,
+            separatorBuilder: (context, index) => Container(height: 1, color: _C.divider),
             itemBuilder: (context, index) {
               final k = _listKegiatan[index];
-              return Card(
-                elevation: 1,
-                margin: const EdgeInsets.only(bottom: 12),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(12),
-                ),
-                child: ListTile(
-                  leading: CircleAvatar(
-                    backgroundColor: Theme.of(
-                      context,
-                    ).colorScheme.primary.withOpacity(0.1),
-                    child: Icon(
-                      Icons.event,
-                      color: Theme.of(context).colorScheme.primary,
+              return Padding(
+                padding: const EdgeInsets.symmetric(vertical: 14),
+                child: Row(
+                  children: [
+                    const Icon(Icons.event_outlined, color: _C.navy, size: 20),
+                    const SizedBox(width: 14),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(k['nama'], style: const TextStyle(fontWeight: FontWeight.w600, color: _C.textPrimary, fontSize: 14.5)),
+                          const SizedBox(height: 2),
+                          Text('Pelaksanaan: ${k['tanggal']}', style: const TextStyle(fontSize: 12, color: _C.textMuted)),
+                        ],
+                      ),
                     ),
-                  ),
-                  title: Text(
-                    k['nama'],
-                    style: const TextStyle(fontWeight: FontWeight.bold),
-                  ),
-                  subtitle: Text('Pelaksanaan: ${k['tanggal']}'),
-                  trailing: Text(
-                    'Rp ${k['tagihan']}',
-                    style: const TextStyle(
-                      fontWeight: FontWeight.bold,
-                      color: Colors.red,
-                    ),
-                  ),
+                    Text('Rp ${_formatRupiah(k['tagihan'])}', style: const TextStyle(fontWeight: FontWeight.w700, color: _C.textPrimary, fontSize: 13)),
+                  ],
                 ),
               );
             },
           ),
         ],
       ),
-      // --- FLOATING ACTION BUTTON DINAMIS ---
-      // Tombol hanya muncul jika user sedang berada di Tab Kegiatan (Index 1)
       floatingActionButton: _tabController.index == 1
           ? FloatingActionButton.extended(
               onPressed: () => _tampilFormKegiatan(context),
-              backgroundColor: Theme.of(context).colorScheme.primary,
+              backgroundColor: _C.navy,
               icon: const Icon(Icons.add, color: Colors.white),
-              label: const Text(
-                'Input Kegiatan',
-                style: TextStyle(
-                  color: Colors.white,
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
+              label: const Text('Input Kegiatan', style: TextStyle(color: Colors.white, fontWeight: FontWeight.w600)),
             )
-          : null, // Kalau di tab Bukti Kas, tombolnya hilang
+          : null,
     );
   }
 }

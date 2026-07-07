@@ -2,6 +2,16 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 
+class _C {
+  static const Color navy = Color(0xFF0A2647);
+  static const Color background = Color(0xFFFFFFFF);
+  static const Color textPrimary = Color(0xFF17202A);
+  static const Color textSecondary = Color(0xFF8A8F98);
+  static const Color textMuted = Color(0xFFB6BAC2);
+  static const Color divider = Color(0xFFEDEEF1);
+  static const Color danger = Color(0xFFD75A4A);
+}
+
 class TabProfil extends StatefulWidget {
   const TabProfil({Key? key}) : super(key: key);
 
@@ -10,16 +20,13 @@ class TabProfil extends StatefulWidget {
 }
 
 class _TabProfilState extends State<TabProfil> {
-  File? _fotoProfil; // Menyimpan file foto profil baru
+  File? _fotoProfil;
   final ImagePicker _picker = ImagePicker();
 
-  // Fungsi mengganti foto profil
   Future<void> _gantiFotoProfil() async {
     showModalBottomSheet(
       context: context,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
-      ),
+      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(20))),
       builder: (BuildContext context) {
         return SafeArea(
           child: Padding(
@@ -27,39 +34,24 @@ class _TabProfilState extends State<TabProfil> {
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                const Text(
-                  'Ganti Foto Profil',
-                  style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
-                ),
-                const SizedBox(height: 16),
+                const Text('Ganti Foto Profil', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+                const SizedBox(height: 8),
                 ListTile(
-                  leading: const Icon(Icons.camera_alt, color: Colors.blue),
+                  leading: const Icon(Icons.camera_alt_outlined, color: _C.navy),
                   title: const Text('Ambil dari Kamera'),
                   onTap: () async {
                     Navigator.pop(context);
-                    final XFile? gambar = await _picker.pickImage(
-                      source: ImageSource.camera,
-                    );
-                    if (gambar != null) {
-                      setState(() {
-                        _fotoProfil = File(gambar.path);
-                      });
-                    }
+                    final XFile? gambar = await _picker.pickImage(source: ImageSource.camera);
+                    if (gambar != null) setState(() => _fotoProfil = File(gambar.path));
                   },
                 ),
                 ListTile(
-                  leading: const Icon(Icons.photo_library, color: Colors.green),
+                  leading: const Icon(Icons.photo_library_outlined, color: _C.navy),
                   title: const Text('Pilih dari Galeri'),
                   onTap: () async {
                     Navigator.pop(context);
-                    final XFile? gambar = await _picker.pickImage(
-                      source: ImageSource.gallery,
-                    );
-                    if (gambar != null) {
-                      setState(() {
-                        _fotoProfil = File(gambar.path);
-                      });
-                    }
+                    final XFile? gambar = await _picker.pickImage(source: ImageSource.gallery);
+                    if (gambar != null) setState(() => _fotoProfil = File(gambar.path));
                   },
                 ),
               ],
@@ -70,24 +62,19 @@ class _TabProfilState extends State<TabProfil> {
     );
   }
 
-  // Fungsi Logout
   void _prosesLogout() {
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
         title: const Text('Konfirmasi Logout'),
         content: const Text('Apakah Anda yakin ingin keluar dari aplikasi?'),
         actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context),
-            child: const Text('Batal'),
-          ),
+          TextButton(onPressed: () => Navigator.pop(context), child: const Text('Batal')),
           ElevatedButton(
-            style: ElevatedButton.styleFrom(backgroundColor: Colors.red),
+            style: ElevatedButton.styleFrom(backgroundColor: _C.danger, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12))),
             onPressed: () {
-              // Menutup dialog
               Navigator.pop(context);
-              // Routing: Kembali ke layar Login dan hapus riwayat halaman
               Navigator.pushReplacementNamed(context, '/login');
             },
             child: const Text('Logout', style: TextStyle(color: Colors.white)),
@@ -100,143 +87,90 @@ class _TabProfilState extends State<TabProfil> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      backgroundColor: _C.background,
       appBar: AppBar(
-        title: const Text(
-          'Profil Pengurus',
-          style: TextStyle(fontWeight: FontWeight.bold),
-        ),
+        backgroundColor: _C.background,
         elevation: 0,
+        title: const Text('Profil', style: TextStyle(fontWeight: FontWeight.w700, color: _C.textPrimary, fontSize: 20)),
       ),
-      backgroundColor: Colors.grey[100],
-      body: SingleChildScrollView(
-        padding: const EdgeInsets.all(24.0),
-        child: Column(
-          children: [
-            // --- BAGIAN FOTO PROFIL ---
-            Center(
-              child: Stack(
-                children: [
-                  CircleAvatar(
-                    radius: 60,
-                    backgroundColor: Theme.of(
-                      context,
-                    ).colorScheme.primary.withOpacity(0.1),
-                    backgroundImage: _fotoProfil != null
-                        ? FileImage(_fotoProfil!)
-                        : null,
-                    child: _fotoProfil == null
-                        ? Icon(
-                            Icons.person,
-                            size: 60,
-                            color: Theme.of(context).colorScheme.primary,
-                          )
-                        : null,
-                  ),
-                  Positioned(
-                    bottom: 0,
-                    right: 0,
-                    child: InkWell(
-                      onTap: _gantiFotoProfil,
-                      child: Container(
-                        padding: const EdgeInsets.all(8),
-                        decoration: BoxDecoration(
-                          color: Theme.of(context).colorScheme.secondary,
-                          shape: BoxShape.circle,
-                          border: Border.all(color: Colors.white, width: 2),
-                        ),
-                        child: const Icon(
-                          Icons.edit,
-                          color: Colors.white,
-                          size: 20,
-                        ),
-                      ),
+      body: ListView(
+        padding: const EdgeInsets.fromLTRB(24, 8, 24, 24),
+        children: [
+          Center(
+            child: Stack(
+              children: [
+                CircleAvatar(
+                  radius: 52,
+                  backgroundColor: _C.navy.withOpacity(0.07),
+                  backgroundImage: _fotoProfil != null ? FileImage(_fotoProfil!) : null,
+                  child: _fotoProfil == null ? const Icon(Icons.person, size: 48, color: _C.navy) : null,
+                ),
+                Positioned(
+                  bottom: 0,
+                  right: 0,
+                  child: InkWell(
+                    onTap: _gantiFotoProfil,
+                    child: Container(
+                      padding: const EdgeInsets.all(7),
+                      decoration: BoxDecoration(color: _C.navy, shape: BoxShape.circle, border: Border.all(color: Colors.white, width: 2)),
+                      child: const Icon(Icons.edit, color: Colors.white, size: 16),
                     ),
                   ),
-                ],
-              ),
-            ),
-            const SizedBox(height: 20),
-
-            // --- INFO AKUN ---
-            const Text(
-              'Ni Wayan Risca Yulita Dewi', // Bisa diganti dengan nama Bendahara kelompokmu
-              style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold),
-            ),
-            const SizedBox(height: 4),
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
-              decoration: BoxDecoration(
-                color: Theme.of(context).colorScheme.primary,
-                borderRadius: BorderRadius.circular(12),
-              ),
-              child: const Text(
-                'Bendahara STT',
-                style: TextStyle(
-                  color: Colors.white,
-                  fontWeight: FontWeight.bold,
-                  fontSize: 12,
                 ),
-              ),
+              ],
             ),
-            const SizedBox(height: 32),
-
-            // --- MENU PENGATURAN ---
-            _buildMenuOption(Icons.account_circle, 'Edit Informasi Personal'),
-            _buildMenuOption(Icons.security, 'Ganti Password'),
-            _buildMenuOption(Icons.help_outline, 'Bantuan & Panduan'),
-
-            const SizedBox(height: 32),
-
-            // --- TOMBOL LOGOUT ---
-            SizedBox(
-              width: double.infinity,
-              height: 50,
-              child: ElevatedButton.icon(
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: Colors.red[50],
-                  foregroundColor: Colors.red,
-                  elevation: 0,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12),
-                    side: BorderSide(color: Colors.red.shade200),
-                  ),
-                ),
-                icon: const Icon(Icons.logout),
-                label: const Text(
-                  'Keluar (Logout)',
-                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
-                ),
-                onPressed: _prosesLogout,
-              ),
+          ),
+          const SizedBox(height: 18),
+          const Text('Ni Wayan Risca Yulita Dewi', textAlign: TextAlign.center, style: TextStyle(fontSize: 19, fontWeight: FontWeight.w700, color: _C.textPrimary)),
+          const SizedBox(height: 6),
+          Center(
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
+              decoration: BoxDecoration(color: _C.navy.withOpacity(0.07), borderRadius: BorderRadius.circular(20)),
+              child: const Text('Bendahara STT', style: TextStyle(color: _C.navy, fontWeight: FontWeight.w700, fontSize: 11.5)),
             ),
-          ],
-        ),
+          ),
+          const SizedBox(height: 32),
+          _buildMenuOption(Icons.account_circle_outlined, 'Edit Informasi Personal'),
+          Container(height: 1, color: _C.divider),
+          _buildMenuOption(Icons.security_outlined, 'Ganti Password'),
+          Container(height: 1, color: _C.divider),
+          _buildMenuOption(Icons.help_outline, 'Bantuan & Panduan'),
+          const SizedBox(height: 28),
+          SizedBox(
+            width: double.infinity,
+            height: 50,
+            child: OutlinedButton.icon(
+              style: OutlinedButton.styleFrom(
+                foregroundColor: _C.danger,
+                side: BorderSide(color: _C.danger.withOpacity(0.4)),
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+              ),
+              icon: const Icon(Icons.logout),
+              label: const Text('Keluar (Logout)', style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600)),
+              onPressed: _prosesLogout,
+            ),
+          ),
+        ],
       ),
     );
   }
 
-  // Widget Bantuan untuk merender list menu
   Widget _buildMenuOption(IconData icon, String title) {
-    return Card(
-      elevation: 0,
-      margin: const EdgeInsets.only(bottom: 12),
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(12),
-        side: BorderSide(color: Colors.grey.shade300),
-      ),
-      child: ListTile(
-        leading: Icon(icon, color: Colors.grey[700]),
-        title: Text(title, style: const TextStyle(fontWeight: FontWeight.w500)),
-        trailing: const Icon(
-          Icons.arrow_forward_ios,
-          size: 16,
-          color: Colors.grey,
+    return InkWell(
+      onTap: () {
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Menu $title belum aktif')));
+      },
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 14),
+        child: Row(
+          children: [
+            Icon(icon, color: _C.textSecondary, size: 22),
+            const SizedBox(width: 16),
+            Expanded(child: Text(title, style: const TextStyle(fontWeight: FontWeight.w500, color: _C.textPrimary, fontSize: 14.5))),
+            const Icon(Icons.arrow_forward_ios, size: 14, color: _C.textMuted),
+          ],
         ),
-        onTap: () {
-          ScaffoldMessenger.of(
-            context,
-          ).showSnackBar(SnackBar(content: Text('Menu $title belum aktif')));
-        },
       ),
     );
   }

@@ -1,5 +1,26 @@
 import 'package:flutter/material.dart';
 
+class _C {
+  static const Color navy = Color(0xFF0A2647);
+  static const Color background = Color(0xFFFFFFFF);
+  static const Color textPrimary = Color(0xFF17202A);
+  static const Color textSecondary = Color(0xFF8A8F98);
+  static const Color textMuted = Color(0xFFB6BAC2);
+  static const Color divider = Color(0xFFEDEEF1);
+  static const Color success = Color(0xFF1F9D63);
+  static const Color danger = Color(0xFFD75A4A);
+}
+
+String _formatRupiah(num value) {
+  final str = value.toInt().toString();
+  final buffer = StringBuffer();
+  for (int i = 0; i < str.length; i++) {
+    if (i != 0 && (str.length - i) % 3 == 0) buffer.write('.');
+    buffer.write(str[i]);
+  }
+  return buffer.toString();
+}
+
 class TabAnggota extends StatefulWidget {
   const TabAnggota({Key? key}) : super(key: key);
 
@@ -8,7 +29,6 @@ class TabAnggota extends StatefulWidget {
 }
 
 class _TabAnggotaState extends State<TabAnggota> {
-  // --- DATA ANGGOTA ---
   final List<Map<String, dynamic>> _daftarAnggota = [
     {
       'nama': 'Aditya (Ketua)',
@@ -21,35 +41,19 @@ class _TabAnggotaState extends State<TabAnggota> {
       'nama': 'Budi Santoso',
       'id': 'STT-002',
       'tagihan': [
-        {
-          'nama_tagihan': 'Kas Bulan Juni',
-          'nominal': 10000,
-          'is_lunas': false,
-          'is_selected': false,
-        },
-        {
-          'nama_tagihan': 'Dedosan Rapat Banjar',
-          'nominal': 15000,
-          'is_lunas': false,
-          'is_selected': false,
-        },
+        {'nama_tagihan': 'Kas Bulan Juni', 'nominal': 10000, 'is_lunas': false, 'is_selected': false},
+        {'nama_tagihan': 'Dedosan Rapat Banjar', 'nominal': 15000, 'is_lunas': false, 'is_selected': false},
       ],
     },
     {
       'nama': 'Dewi Lestari',
       'id': 'STT-004',
       'tagihan': [
-        {
-          'nama_tagihan': 'Dedosan Gotong Royong',
-          'nominal': 25000,
-          'is_lunas': false,
-          'is_selected': false,
-        },
+        {'nama_tagihan': 'Dedosan Gotong Royong', 'nominal': 25000, 'is_lunas': false, 'is_selected': false},
       ],
     },
   ];
 
-  // --- VARIABEL SEARCH ---
   List<Map<String, dynamic>> _anggotaTerfilter = [];
   final TextEditingController _searchController = TextEditingController();
 
@@ -61,11 +65,8 @@ class _TabAnggotaState extends State<TabAnggota> {
 
   void _cariAnggota(String query) {
     setState(() {
-      _anggotaTerfilter = _daftarAnggota
-          .where(
-            (item) => item['nama']!.toLowerCase().contains(query.toLowerCase()),
-          )
-          .toList();
+      _anggotaTerfilter =
+          _daftarAnggota.where((item) => item['nama']!.toLowerCase().contains(query.toLowerCase())).toList();
     });
   }
 
@@ -87,6 +88,7 @@ class _TabAnggotaState extends State<TabAnggota> {
         return StatefulBuilder(
           builder: (context, setStateDialog) {
             return AlertDialog(
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
               title: Text(anggota['nama']),
               content: SizedBox(
                 width: double.maxFinite,
@@ -94,10 +96,7 @@ class _TabAnggotaState extends State<TabAnggota> {
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     if (totalTunggakan == 0)
-                      const Text(
-                        'Anggota ini tidak memiliki tunggakan! 🎉',
-                        style: TextStyle(color: Colors.green),
-                      )
+                      const Text('Anggota ini tidak memiliki tunggakan.', style: TextStyle(color: _C.success))
                     else
                       Flexible(
                         child: ListView.builder(
@@ -105,15 +104,13 @@ class _TabAnggotaState extends State<TabAnggota> {
                           itemCount: tagihanList.length,
                           itemBuilder: (context, i) {
                             final item = tagihanList[i];
-                            if (item['is_lunas'])
-                              return const SizedBox.shrink();
+                            if (item['is_lunas']) return const SizedBox.shrink();
                             return CheckboxListTile(
+                              activeColor: _C.navy,
                               title: Text(item['nama_tagihan']),
-                              subtitle: Text('Rp ${item['nominal']}'),
+                              subtitle: Text('Rp ${_formatRupiah(item['nominal'])}'),
                               value: item['is_selected'] ?? false,
-                              onChanged: (bool? value) => setStateDialog(
-                                () => item['is_selected'] = value,
-                              ),
+                              onChanged: (bool? value) => setStateDialog(() => item['is_selected'] = value),
                             );
                           },
                         ),
@@ -122,17 +119,11 @@ class _TabAnggotaState extends State<TabAnggota> {
                 ),
               ),
               actions: [
-                TextButton(
-                  onPressed: () => Navigator.pop(context),
-                  child: const Text('Batal'),
-                ),
+                TextButton(onPressed: () => Navigator.pop(context), child: const Text('Batal')),
                 if (totalTunggakan > 0)
                   ElevatedButton(
                     style: ElevatedButton.styleFrom(
-                      // Memanggil warna primary dari tema agar sama persis dengan tombol Kirim Tagihan
-                      backgroundColor: Theme.of(context).colorScheme.primary,
-                      foregroundColor: Colors.white,
-                    ),
+                        backgroundColor: _C.navy, foregroundColor: Colors.white, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12))),
                     onPressed: () {
                       setState(() {
                         for (var t in tagihanList) {
@@ -143,9 +134,7 @@ class _TabAnggotaState extends State<TabAnggota> {
                         }
                       });
                       Navigator.pop(context);
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        const SnackBar(content: Text('Pembayaran dicatat!')),
-                      );
+                      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Pembayaran dicatat!')));
                     },
                     child: const Text('Simpan Bayar'),
                   ),
@@ -160,111 +149,87 @@ class _TabAnggotaState extends State<TabAnggota> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      backgroundColor: _C.background,
       appBar: AppBar(
-        title: const Text(
-          'Daftar Anggota',
-          style: TextStyle(fontWeight: FontWeight.bold),
-        ),
+        backgroundColor: _C.background,
+        elevation: 0,
+        title: const Text('Anggota', style: TextStyle(fontWeight: FontWeight.w700, color: _C.textPrimary, fontSize: 20)),
       ),
-      backgroundColor: Colors.grey[100],
       body: Column(
         children: [
-          Container(
-            padding: const EdgeInsets.all(16),
-            color: Colors.white,
+          Padding(
+            padding: const EdgeInsets.fromLTRB(20, 0, 20, 16),
             child: Column(
               children: [
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    const Text(
-                      'Total Anggota:',
-                      style: TextStyle(color: Colors.grey),
-                    ),
-                    Text(
-                      '${_anggotaTerfilter.length} Orang',
-                      style: const TextStyle(
-                        fontWeight: FontWeight.bold,
-                        color: Colors.blue,
-                      ),
-                    ),
+                    const Text('Total Anggota', style: TextStyle(color: _C.textSecondary, fontSize: 12.5)),
+                    Text('${_anggotaTerfilter.length} orang', style: const TextStyle(fontWeight: FontWeight.w700, color: _C.navy, fontSize: 13)),
                   ],
                 ),
-                const SizedBox(height: 10),
+                const SizedBox(height: 12),
                 TextField(
                   controller: _searchController,
                   onChanged: _cariAnggota,
                   decoration: InputDecoration(
                     hintText: 'Cari nama anggota...',
-                    prefixIcon: const Icon(Icons.search),
-                    border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(12),
-                    ),
+                    hintStyle: const TextStyle(color: _C.textMuted, fontSize: 13.5),
+                    prefixIcon: const Icon(Icons.search, color: _C.textSecondary, size: 20),
                     filled: true,
-                    fillColor: Colors.grey[200],
+                    fillColor: const Color(0xFFFAFAFA),
+                    contentPadding: const EdgeInsets.symmetric(vertical: 4),
+                    border: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: const BorderSide(color: _C.divider)),
+                    enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: const BorderSide(color: _C.divider)),
                   ),
                 ),
               ],
             ),
           ),
           Expanded(
-            child: ListView.builder(
-              padding: const EdgeInsets.all(16.0),
+            child: ListView.separated(
+              padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
               itemCount: _anggotaTerfilter.length,
+              separatorBuilder: (context, index) => Container(height: 1, color: _C.divider),
               itemBuilder: (context, index) {
                 final anggota = _anggotaTerfilter[index];
-                final totalTunggakan = _hitungTotalTunggakan(
-                  anggota['tagihan'],
-                );
+                final totalTunggakan = _hitungTotalTunggakan(anggota['tagihan']);
                 final bool isLunas = totalTunggakan == 0;
 
-                return Card(
-                  margin: const EdgeInsets.only(bottom: 12),
-                  child: ListTile(
-                    onTap: () => _tampilDialogDetailTagihan(anggota),
-                    leading: CircleAvatar(
-                      backgroundColor: isLunas
-                          ? Colors.green.withOpacity(0.1)
-                          : Colors.red.withOpacity(0.1),
-                      child: Icon(
-                        Icons.person,
-                        color: isLunas ? Colors.green : Colors.red,
-                      ),
-                    ),
-                    title: Text(
-                      anggota['nama'],
-                      style: const TextStyle(fontWeight: FontWeight.bold),
-                    ),
-                    subtitle: Text('ID: ${anggota['id']}'),
-                    trailing: Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
+                return InkWell(
+                  onTap: () => _tampilDialogDetailTagihan(anggota),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 14),
+                    child: Row(
                       children: [
-                        Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 8,
-                            vertical: 2,
-                          ),
-                          decoration: BoxDecoration(
-                            color: isLunas ? Colors.green : Colors.red,
-                            borderRadius: BorderRadius.circular(6),
-                          ),
-                          child: Text(
-                            isLunas ? 'Lunas' : 'Nunggak',
-                            style: const TextStyle(
-                              color: Colors.white,
-                              fontSize: 10,
-                            ),
+                        CircleAvatar(
+                          backgroundColor: _C.navy.withOpacity(0.07),
+                          child: Text(anggota['nama'][0], style: const TextStyle(color: _C.navy, fontWeight: FontWeight.w700)),
+                        ),
+                        const SizedBox(width: 14),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(anggota['nama'], style: const TextStyle(fontWeight: FontWeight.w600, color: _C.textPrimary, fontSize: 14.5)),
+                              const SizedBox(height: 2),
+                              Text('ID: ${anggota['id']}', style: const TextStyle(fontSize: 12, color: _C.textMuted)),
+                            ],
                           ),
                         ),
-                        if (!isLunas)
-                          Text(
-                            'Rp $totalTunggakan',
-                            style: const TextStyle(
-                              fontSize: 10,
-                              fontWeight: FontWeight.bold,
-                              color: Colors.red,
+                        Column(
+                          crossAxisAlignment: CrossAxisAlignment.end,
+                          children: [
+                            Text(
+                              isLunas ? 'Lunas' : 'Nunggak',
+                              style: TextStyle(color: isLunas ? _C.success : _C.danger, fontWeight: FontWeight.w700, fontSize: 12),
                             ),
-                          ),
+                            if (!isLunas) ...[
+                              const SizedBox(height: 2),
+                              Text('Rp ${_formatRupiah(totalTunggakan)}', style: const TextStyle(fontSize: 11.5, color: _C.textMuted)),
+                            ],
+                          ],
+                        ),
                       ],
                     ),
                   ),
