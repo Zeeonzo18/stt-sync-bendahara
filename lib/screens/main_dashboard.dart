@@ -1,10 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:stt_sync/screens/tab_profil.dart';
-// Sesuaikan path import di bawah dengan struktur folder proyekmu
+
 import 'tab_beranda.dart';
 import 'tab_anggota.dart';
 import 'tab_kas.dart';
-import 'tab_dokumentasi.dart'; // Asumsi nama file tab dokumenmu
+import 'tab_dokumentasi.dart';
+
 
 class MainDashboard extends StatefulWidget {
   const MainDashboard({Key? key}) : super(key: key);
@@ -25,13 +26,13 @@ class _MainDashboardState extends State<MainDashboard> {
 
   @override
   Widget build(BuildContext context) {
-    // Daftar halaman tab
+  
     final List<Widget> _pages = [
-      TabBeranda(onNavigate: _onNavigate), // Tab 0: Kirim fungsi pindah tab
-      const TabAnggota(), // Tab 1
-      const TabKas(), // Tab 2
+      TabBeranda(onNavigate: _onNavigate),
+      const TabAnggota(),
+      const TabKas(), 
       const TabDokumentasi(),
-      const TabProfil(), // Tab 3
+      const TabProfil(),
     ];
 
     return Scaffold(
@@ -39,7 +40,7 @@ class _MainDashboardState extends State<MainDashboard> {
       bottomNavigationBar: BottomNavigationBar(
         type: BottomNavigationBarType.fixed,
         currentIndex: _selectedIndex,
-        onTap: _onNavigate, // Ganti tab saat menu bawah ditekan
+        onTap: _onNavigate,
         selectedItemColor: Theme.of(context).colorScheme.primary,
         unselectedItemColor: Colors.grey,
         items: const [
@@ -47,7 +48,7 @@ class _MainDashboardState extends State<MainDashboard> {
           BottomNavigationBarItem(icon: Icon(Icons.people), label: 'Anggota'),
           BottomNavigationBarItem(
             icon: Icon(Icons.account_balance_wallet),
-            label: 'Kas',
+            label: 'Transaksi',
           ),
           BottomNavigationBarItem(icon: Icon(Icons.folder), label: 'Dokumen'),
           BottomNavigationBarItem(icon: Icon(Icons.person), label: 'Profil'),

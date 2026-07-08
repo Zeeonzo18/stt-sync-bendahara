@@ -1,6 +1,10 @@
 import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../controllers/auth_controllers.dart';
+
+
 
 class _C {
   static const Color navy = Color(0xFF0A2647);
@@ -12,14 +16,14 @@ class _C {
   static const Color danger = Color(0xFFD75A4A);
 }
 
-class TabProfil extends StatefulWidget {
+class TabProfil extends ConsumerStatefulWidget {
   const TabProfil({Key? key}) : super(key: key);
 
   @override
-  State<TabProfil> createState() => _TabProfilState();
+  ConsumerState<TabProfil> createState() => _TabProfilState();
 }
 
-class _TabProfilState extends State<TabProfil> {
+class _TabProfilState extends ConsumerState<TabProfil> {
   File? _fotoProfil;
   final ImagePicker _picker = ImagePicker();
 
@@ -73,9 +77,18 @@ class _TabProfilState extends State<TabProfil> {
           TextButton(onPressed: () => Navigator.pop(context), child: const Text('Batal')),
           ElevatedButton(
             style: ElevatedButton.styleFrom(backgroundColor: _C.danger, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12))),
-            onPressed: () {
-              Navigator.pop(context);
-              Navigator.pushReplacementNamed(context, '/login');
+            onPressed: () async {
+              try {
+                Navigator.pop(context);
+                await ref.read(authRepositoryProvider).logout();
+    
+              } catch (e) {
+                if (context.mounted) {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    SnackBar(content: Text('Gagal logout: $e')),
+                  );
+                }
+              }
             },
             child: const Text('Logout', style: TextStyle(color: Colors.white)),
           ),
@@ -135,7 +148,7 @@ class _TabProfilState extends State<TabProfil> {
           Container(height: 1, color: _C.divider),
           _buildMenuOption(Icons.security_outlined, 'Ganti Password'),
           Container(height: 1, color: _C.divider),
-          _buildMenuOption(Icons.help_outline, 'Bantuan & Panduan'),
+          _buildMenuOption(Icons.help_outline, 'Bantuan & Masukkan'),
           const SizedBox(height: 28),
           SizedBox(
             width: double.infinity,

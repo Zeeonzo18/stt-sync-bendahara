@@ -1,17 +1,22 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../controllers/auth_controllers.dart';
 
-class LoginScreen extends StatefulWidget {
+
+class LoginScreen extends ConsumerStatefulWidget {
   const LoginScreen({Key? key}) : super(key: key);
 
   @override
-  State<LoginScreen> createState() => _LoginScreenState();
+  ConsumerState<LoginScreen> createState() => _LoginScreenState();
 }
 
-class _LoginScreenState extends State<LoginScreen> {
+class _LoginScreenState extends ConsumerState<LoginScreen> {
   final TextEditingController _phoneController = TextEditingController();
   final TextEditingController _passwordController = TextEditingController();
 
-  void _handleLogin() {
+  bool _isLoading = false;
+
+  Future<void> _handleLogin() async {
     String phone = _phoneController.text.trim();
     String password = _passwordController.text.trim();
 
@@ -22,12 +27,34 @@ class _LoginScreenState extends State<LoginScreen> {
       );
       return;
     }
+    setState(() {
+      _isLoading = true;
+    });
 
-    // Karena ini prototype (sebelum pakai API Laravel),
-    // kita asumsikan semua inputan langsung berhasil masuk ke Dashboard Bendahara.
-    // Nanti kalau API Laravel sudah siap, kode pengecekan ke server ditaruh di sini.
+    try {
+      // 3. Panggil logika login dari AuthRepository
+      await ref.read(authRepositoryProvider).login(phone, password);
 
-    Navigator.pushReplacementNamed(context, '/dashboard');
+    } catch (e) {
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(e.toString().replaceAll('Exception: ', ''))),
+        );
+      }
+    } finally {
+      if (context.mounted) {
+        setState(() {
+          _isLoading = false;
+        });
+      }
+    }
+  }
+
+  @override
+  void dispose() {
+    _phoneController.dispose();
+    _passwordController.dispose();
+    super.dispose();
   }
 
   @override
@@ -57,15 +84,15 @@ class _LoginScreenState extends State<LoginScreen> {
               const SizedBox(height: 8),
               const Text(
                 'Dashboard Bendahara',
-              ), // Disesuaikan dengan instruksi Adit
+              ),
               const SizedBox(height: 48),
 
               TextField(
                 controller: _phoneController,
                 keyboardType: TextInputType.phone,
                 decoration: InputDecoration(
-                  labelText: 'Nomor HP / Username',
-                  prefixIcon: const Icon(Icons.person),
+                  labelText: 'Nomor HP',
+                  prefixIcon: const Icon(Icons.phone_android),
                   border: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(12),
                   ),
@@ -97,11 +124,23 @@ class _LoginScreenState extends State<LoginScreen> {
                       borderRadius: BorderRadius.circular(12),
                     ),
                   ),
-                  onPressed: _handleLogin,
-                  child: const Text(
-                    'Masuk',
-                    style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
-                  ),
+                  onPressed: _isLoading ? null : _handleLogin,
+                  child: _isLoading
+                      ? const SizedBox(
+                          height: 24,
+                          width: 24,
+                          child: CircularProgressIndicator(
+                            color: Colors.white,
+                            strokeWidth: 2,
+                          ),
+                        )
+                      : const Text(
+                          'Masuk',
+                          style: TextStyle(
+                            fontSize: 16,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
                 ),
               ),
             ],
